@@ -1,0 +1,1436 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Perpendicular Bisectors & Circumcircle Geometry Simulator</title>
+<style>
+  :root {
+    --bg: #f8fafc;
+    --surface: #ffffff;
+    --border: #e2e8f0;
+    --primary: #2563eb;
+    --primary-hover: #1d4ed8;
+    --accent: #10b981;
+    --teal: #0d9488;
+    --teal-hover: #0f766e;
+    --warning: #f59e0b;
+    --danger: #ef4444;
+    --text-main: #0f172a;
+    --text-muted: #64748b;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  }
+
+  body {
+    background-color: var(--bg);
+    color: var(--text-main);
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+    padding: 16px;
+  }
+
+  .header {
+    max-width: 1100px;
+    width: 100%;
+    margin: 0 auto 16px auto;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .title-group h1 {
+    font-size: 1.35rem;
+    font-weight: 700;
+    color: var(--text-main);
+  }
+
+  .title-group p {
+    font-size: 0.875rem;
+    color: var(--text-muted);
+    margin-top: 2px;
+  }
+
+  .main-container {
+    max-width: 1100px;
+    width: 100%;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: 1fr 340px;
+    gap: 16px;
+    flex: 1;
+  }
+
+  @media (max-width: 860px) {
+    .main-container {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .canvas-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    position: relative;
+  }
+
+  .step-banner {
+    background: #eff6ff;
+    border-bottom: 1px solid #dbeafe;
+    padding: 12px 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .step-badge {
+    background: var(--primary);
+    color: white;
+    font-size: 0.75rem;
+    font-weight: 700;
+    padding: 3px 9px;
+    border-radius: 999px;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    white-space: nowrap;
+  }
+
+  .step-text {
+    font-size: 0.92rem;
+    font-weight: 500;
+    color: #1e3a8a;
+    flex: 1;
+  }
+
+  canvas {
+    width: 100%;
+    height: 560px;
+    display: block;
+    cursor: crosshair;
+    background-image: radial-gradient(#cbd5e1 1px, transparent 1px);
+    background-size: 20px 20px;
+    touch-action: none;
+  }
+
+  .sidebar {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .panel {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 15px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+  }
+
+  .panel h2 {
+    font-size: 0.84rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--text-muted);
+    margin-bottom: 10px;
+  }
+
+  .btn-group {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  button {
+    padding: 9px 12px;
+    border-radius: 8px;
+    font-size: 0.84rem;
+    font-weight: 600;
+    cursor: pointer;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text-main);
+    transition: all 0.15s ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+  }
+
+  button:hover:not(:disabled) {
+    background: #f1f5f9;
+  }
+
+  button:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+
+  button.primary {
+    background: var(--primary);
+    color: white;
+    border-color: var(--primary);
+  }
+
+  button.primary:hover:not(:disabled) {
+    background: var(--primary-hover);
+  }
+
+  button.teal {
+    background: var(--teal);
+    color: white;
+    border-color: var(--teal);
+  }
+
+  button.teal:hover:not(:disabled) {
+    background: var(--teal-hover);
+  }
+
+  button.accent {
+    background: var(--accent);
+    color: white;
+    border-color: var(--accent);
+  }
+
+  button.accent:hover:not(:disabled) {
+    background: #059669;
+  }
+
+  .preset-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+    margin-top: 6px;
+  }
+
+  .preset-btn {
+    padding: 6px 8px;
+    font-size: 0.78rem;
+    font-weight: 500;
+  }
+
+  .side-card {
+    background: #f8fafc;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 8px 10px;
+    margin-bottom: 8px;
+    font-size: 0.81rem;
+  }
+
+  .side-card:last-child {
+    margin-bottom: 0;
+  }
+
+  .side-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-weight: 700;
+    margin-bottom: 4px;
+  }
+
+  .badge-status {
+    font-size: 0.7rem;
+    padding: 2px 6px;
+    border-radius: 999px;
+    font-weight: 600;
+  }
+
+  .badge-ok {
+    background: #dcfce7;
+    color: #166534;
+  }
+
+  .badge-diff {
+    background: #fef3c7;
+    color: #92400e;
+  }
+
+  .badge-pending {
+    background: #e2e8f0;
+    color: #475569;
+  }
+
+  .side-metrics {
+    display: flex;
+    justify-content: space-between;
+    color: var(--text-muted);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .stat-row {
+    display: flex;
+    justify-content: space-between;
+    padding: 5px 0;
+    border-bottom: 1px solid #f1f5f9;
+    font-size: 0.82rem;
+  }
+
+  .stat-row:last-child {
+    border-bottom: none;
+  }
+
+  .stat-label {
+    color: var(--text-muted);
+  }
+
+  .stat-val {
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .toggle-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 0.82rem;
+    margin-top: 8px;
+    cursor: pointer;
+  }
+
+  .alert-box {
+    margin-top: 10px;
+    padding: 9px 10px;
+    border-radius: 8px;
+    font-size: 0.8rem;
+    line-height: 1.4;
+    display: none;
+  }
+
+  .alert-box.warn {
+    display: block;
+    background: #fffbeb;
+    border: 1px solid #fde68a;
+    color: #92400e;
+  }
+
+  .alert-box.success {
+    display: block;
+    background: #ecfdf5;
+    border: 1px solid #a7f3d0;
+    color: #065f46;
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="title-group">
+    <h1>Perpendicular Bisectors & Circumcircle Simulator</h1>
+    <p>1. Draw triangle → 2. Find 3 midpoints → 3. Draw 3 perpendicular bisectors → 4. Choose centre → 5. Draw circle.</p>
+  </div>
+  <button id="resetBtn" onclick="resetAll()">↺ Start Over</button>
+</div>
+
+<div class="main-container">
+  <div class="canvas-card">
+    <div class="step-banner">
+      <span class="step-badge" id="stepBadge">Step 1 of 5</span>
+      <span class="step-text" id="stepInstruction">Click 3 points on the canvas to draw any triangle (or pick a preset).</span>
+    </div>
+    <canvas id="simCanvas"></canvas>
+  </div>
+
+  <div class="sidebar">
+    <!-- Controls Panel -->
+    <div class="panel">
+      <h2>Step Controls & Presets</h2>
+      <div class="btn-group">
+        <button id="undoBtn" onclick="undoLastAction()">↩ Undo Last Action</button>
+        <button id="autoHelperBtn" class="teal" onclick="autoCompleteCurrentStep()" disabled>✨ Auto-Complete Current Step</button>
+        <button id="nextStepBtn" class="primary" onclick="advanceStep()" disabled>➡ Next Step</button>
+        <button id="snapCircumcircleBtn" class="accent" onclick="snapRadiusToVertex()" disabled>◎ Fit Circle to Nearest Vertex</button>
+      </div>
+
+      <div style="margin-top: 12px;">
+        <span style="font-size: 0.78rem; color: var(--text-muted); font-weight: 600;">Quick Triangle Presets:</span>
+        <div class="preset-grid">
+          <button class="preset-btn" onclick="loadPreset('acute')">Acute</button>
+          <button class="preset-btn" onclick="loadPreset('right')">Right-Angled</button>
+          <button class="preset-btn" onclick="loadPreset('obtuse')">Obtuse</button>
+          <button class="preset-btn" onclick="loadPreset('equilateral')">Equilateral</button>
+        </div>
+      </div>
+
+      <label class="toggle-row" style="margin-top: 12px; padding-top: 8px; border-top: 1px solid var(--border);">
+        <span>Show Divided Segment Lengths</span>
+        <input type="checkbox" id="showSegLengthsToggle" checked onchange="draw()">
+      </label>
+      <label class="toggle-row">
+        <span>Show Perpendicular Bisectors</span>
+        <input type="checkbox" id="showBisectorsToggle" checked onchange="draw()">
+      </label>
+      <label class="toggle-row">
+        <span>Show Distances to Vertices (OA, OB, OC)</span>
+        <input type="checkbox" id="showVertexDistToggle" checked onchange="draw()">
+      </label>
+    </div>
+
+    <!-- Midpoints & Perpendicular Bisectors Panel -->
+    <div class="panel">
+      <h2>Midpoints & Bisector Angles</h2>
+      <div class="side-card">
+        <div class="side-header">
+          <span>Side AB (Length: <span id="lenAB">—</span>)</span>
+          <span class="badge-status badge-pending" id="statAB">No midpoint</span>
+        </div>
+        <div class="side-metrics">
+          <span>Split: <strong id="splitAB">—</strong></span>
+          <span>Line angle: <strong id="angAB">—</strong></span>
+        </div>
+      </div>
+      <div class="side-card">
+        <div class="side-header">
+          <span>Side BC (Length: <span id="lenBC">—</span>)</span>
+          <span class="badge-status badge-pending" id="statBC">No midpoint</span>
+        </div>
+        <div class="side-metrics">
+          <span>Split: <strong id="splitBC">—</strong></span>
+          <span>Line angle: <strong id="angBC">—</strong></span>
+        </div>
+      </div>
+      <div class="side-card">
+        <div class="side-header">
+          <span>Side CA (Length: <span id="lenCA">—</span>)</span>
+          <span class="badge-status badge-pending" id="statCA">No midpoint</span>
+        </div>
+        <div class="side-metrics">
+          <span>Split: <strong id="splitCA">—</strong></span>
+          <span>Line angle: <strong id="angCA">—</strong></span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Circle Measurements Panel -->
+    <div class="panel">
+      <h2>Circle & Vertex Distances</h2>
+      <div class="stat-row">
+        <span class="stat-label">Triangle Type:</span>
+        <span class="stat-val" id="triType">—</span>
+      </div>
+      <div class="stat-row">
+        <span class="stat-label">Distances OA / OB / OC:</span>
+        <span class="stat-val" id="vertexDists">—</span>
+      </div>
+      <div class="stat-row">
+        <span class="stat-label">Your Circle Radius:</span>
+        <span class="stat-val" id="userRadius">—</span>
+      </div>
+      <div id="feedbackBox" class="alert-box"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+const canvas = document.getElementById('simCanvas');
+const ctx = canvas.getContext('2d');
+
+// States:
+// 0 = Step 1: Placing 3 vertices A, B, C
+// 1 = Step 2: Finding midpoints M1 (on AB), M2 (on BC), M3 (on CA)
+// 2 = Step 3: Drawing 3 perpendicular bisectors through M1, M2, M3
+// 3 = Step 4: Choosing a centre point O
+// 4 = Step 5: Drawing and resizing the circle
+let state = 0;
+let vertices = []; // [A, B, C]
+// Edge definitions: 0 -> AB, 1 -> BC, 2 -> CA
+let midpoints = [null, null, null]; // [{t: 0.5, pt: {x, y}}, ...]
+let bisectors = [null, null, null]; // [{dir: {x, y}}, ...] unit direction vector from midpoint
+let draggedVertexIndex = -1;
+let draggedMidpointIndex = -1;
+let activeBisectorIndex = -1;
+let center = null;
+let radius = 0;
+let isDraggingCenter = false;
+let isDraggingRadius = false;
+let mousePos = null;
+
+function resizeCanvas() {
+  const rect = canvas.getBoundingClientRect();
+  const dpr = window.devicePixelRatio || 1;
+  canvas.width = rect.width * dpr;
+  canvas.height = rect.height * dpr;
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  draw();
+}
+
+window.addEventListener('resize', resizeCanvas);
+
+// Math Helpers
+function dist(p1, p2) {
+  return Math.hypot(p1.x - p2.x, p1.y - p2.y);
+}
+
+function getEdgeEndpoints(edgeIdx) {
+  return [vertices[edgeIdx], vertices[(edgeIdx + 1) % 3]];
+}
+
+function projectOntoSegment(p, a, b) {
+  const dx = b.x - a.x;
+  const dy = b.y - a.y;
+  const lenSq = dx * dx + dy * dy;
+  if (lenSq === 0) return { t: 0.5, pt: { ...a }, distance: dist(p, a) };
+  let t = ((p.x - a.x) * dx + (p.y - a.y) * dy) / lenSq;
+  t = Math.max(0.05, Math.min(0.95, t));
+  const pt = { x: a.x + t * dx, y: a.y + t * dy };
+  return { t, pt, distance: dist(p, pt) };
+}
+
+function getTrueMidpoint(edgeIdx) {
+  const [a, b] = getEdgeEndpoints(edgeIdx);
+  return { t: 0.5, pt: { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 } };
+}
+
+function getTruePerpDir(edgeIdx) {
+  const [a, b] = getEdgeEndpoints(edgeIdx);
+  const dx = b.x - a.x;
+  const dy = b.y - a.y;
+  const len = Math.hypot(dx, dy) || 1;
+  const opp = vertices[(edgeIdx + 2) % 3];
+  const mid = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 };
+  let nx = -dy / len;
+  let ny = dx / len;
+  if ((opp.x - mid.x) * nx + (opp.y - mid.y) * ny < 0) {
+    nx = -nx;
+    ny = -ny;
+  }
+  return { x: nx, y: ny };
+}
+
+function getAngleWithSide(edgeIdx, dir) {
+  const [a, b] = getEdgeEndpoints(edgeIdx);
+  const sdx = b.x - a.x;
+  const sdy = b.y - a.y;
+  const slen = Math.hypot(sdx, sdy) || 1;
+  const ux = sdx / slen;
+  const uy = sdy / slen;
+  const dot = Math.abs(ux * dir.x + uy * dir.y);
+  const clampedDot = Math.max(0, Math.min(1, dot));
+  const angleRad = Math.acos(clampedDot);
+  return angleRad * (180 / Math.PI);
+}
+
+function getCircumcircle() {
+  if (vertices.length < 3) return null;
+  const [A, B, C] = vertices;
+  const D = 2 * (A.x * (B.y - C.y) + B.x * (C.y - A.y) + C.x * (A.y - B.y));
+  if (Math.abs(D) < 1e-4) return null;
+  const aSq = A.x * A.x + A.y * A.y;
+  const bSq = B.x * B.x + B.y * B.y;
+  const cSq = C.x * C.x + C.y * C.y;
+  const ux = (aSq * (B.y - C.y) + bSq * (C.y - A.y) + cSq * (A.y - B.y)) / D;
+  const uy = (aSq * (C.x - B.x) + bSq * (A.x - C.x) + cSq * (B.x - A.x)) / D;
+  const circumcenter = { x: ux, y: uy };
+  return { center: circumcenter, radius: dist(circumcenter, A) };
+}
+
+function classifyTriangle() {
+  if (vertices.length < 3) return "—";
+  const [A, B, C] = vertices;
+  const sides = [dist(B, C), dist(A, C), dist(A, B)].sort((x, y) => x - y);
+  const [s1, s2, s3] = sides;
+  if (s1 + s2 <= s3 + 0.1) return "Invalid";
+
+  let sideType = "Scalene";
+  if (Math.abs(s1 - s3) < 4) sideType = "Equilateral";
+  else if (Math.abs(s1 - s2) < 4 || Math.abs(s2 - s3) < 4) sideType = "Isosceles";
+
+  const sqDiff = (s1 * s1 + s2 * s2) - s3 * s3;
+  const tol = s3 * 3;
+  let angleType = "Acute";
+  if (Math.abs(sqDiff) < tol) angleType = "Right";
+  else if (sqDiff < 0) angleType = "Obtuse";
+
+  return `${angleType} ${sideType}`;
+}
+
+function getCanvasCoords(e) {
+  const rect = canvas.getBoundingClientRect();
+  const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+  const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+  return { x: clientX - rect.left, y: clientY - rect.top };
+}
+
+// Pointer Events
+canvas.addEventListener('pointerdown', (e) => {
+  const pos = getCanvasCoords(e);
+
+  // Step 1 (state 0): Place 3 vertices
+  if (state === 0) {
+    vertices.push(pos);
+    if (vertices.length === 3) {
+      state = 1;
+    }
+    updateUI();
+    draw();
+    return;
+  }
+
+  // Step 2 (state 1): Place or drag midpoints along sides AB, BC, CA
+  if (state === 1) {
+    for (let i = 0; i < 3; i++) {
+      if (midpoints[i] && dist(pos, midpoints[i].pt) < 15) {
+        draggedMidpointIndex = i;
+        return;
+      }
+    }
+    let bestEdge = -1;
+    let bestProj = null;
+    let bestDist = 28;
+    for (let i = 0; i < 3; i++) {
+      const [a, b] = getEdgeEndpoints(i);
+      const proj = projectOntoSegment(pos, a, b);
+      if (proj.distance < bestDist) {
+        bestDist = proj.distance;
+        bestEdge = i;
+        bestProj = proj;
+      }
+    }
+    if (bestEdge !== -1) {
+      if (Math.abs(bestProj.t - 0.5) < 0.03) {
+        midpoints[bestEdge] = getTrueMidpoint(bestEdge);
+      } else {
+        midpoints[bestEdge] = { t: bestProj.t, pt: bestProj.pt };
+      }
+      draggedMidpointIndex = bestEdge;
+      updateUI();
+      draw();
+    } else {
+      showFeedback("Click directly on each side of the triangle (AB, BC, CA) to mark its midpoint.", "warn");
+    }
+    return;
+  }
+
+  // Step 3 (state 2): Draw or rotate 3 perpendicular bisectors through the midpoints
+  if (state === 2) {
+    for (let i = 0; i < 3; i++) {
+      if (bisectors[i] && midpoints[i]) {
+        const handlePos = {
+          x: midpoints[i].pt.x + bisectors[i].dir.x * 95,
+          y: midpoints[i].pt.y + bisectors[i].dir.y * 95
+        };
+        if (dist(pos, handlePos) < 16) {
+          activeBisectorIndex = i;
+          return;
+        }
+      }
+    }
+    for (let i = 0; i < 3; i++) {
+      if (midpoints[i] && dist(pos, midpoints[i].pt) < 24) {
+        activeBisectorIndex = i;
+        bisectors[i] = { dir: getTruePerpDir(i) };
+        updateUI();
+        draw();
+        return;
+      }
+    }
+    const nextIdx = bisectors.findIndex(b => b === null);
+    if (nextIdx !== -1 && midpoints[nextIdx]) {
+      activeBisectorIndex = nextIdx;
+      const m = midpoints[nextIdx].pt;
+      const dx = pos.x - m.x;
+      const dy = pos.y - m.y;
+      const len = Math.hypot(dx, dy) || 1;
+      let dir = { x: dx / len, y: dy / len };
+      if (Math.abs(getAngleWithSide(nextIdx, dir) - 90) < 2.5) {
+        dir = getTruePerpDir(nextIdx);
+      }
+      bisectors[nextIdx] = { dir };
+      updateUI();
+      draw();
+    } else {
+      showFeedback("Drag the teal handles on each line until all 3 lines form a 90° angle with their sides, then click 'Next Step'.", "success");
+    }
+    return;
+  }
+
+  // Allow dragging triangle vertices in Step 4 or 5
+  if (state >= 3) {
+    for (let i = 0; i < 3; i++) {
+      if (dist(pos, vertices[i]) < 14) {
+        draggedVertexIndex = i;
+        return;
+      }
+    }
+  }
+
+  // Step 4 (state 3): Choose a centre point O
+  if (state === 3) {
+    const cc = getCircumcircle();
+    if (cc && dist(pos, cc.center) < 12) {
+      center = { ...cc.center };
+    } else {
+      center = pos;
+    }
+    radius = 0;
+    state = 4;
+    isDraggingRadius = true;
+    updateUI();
+    draw();
+    return;
+  }
+
+  // Step 5 (state 4): Draw and resize circle, or drag center
+  if (state === 4) {
+    if (center && dist(pos, center) < 12) {
+      isDraggingCenter = true;
+      return;
+    }
+    isDraggingRadius = true;
+    radius = dist(center, pos);
+    if (vertices.length === 3) {
+      for (let v of vertices) {
+        if (Math.abs(radius - dist(center, v)) < 4) {
+          radius = dist(center, v);
+          break;
+        }
+      }
+    }
+    updateUI();
+    draw();
+  }
+});
+
+canvas.addEventListener('pointermove', (e) => {
+  const pos = getCanvasCoords(e);
+  mousePos = pos;
+
+  if (draggedMidpointIndex !== -1) {
+    const [a, b] = getEdgeEndpoints(draggedMidpointIndex);
+    const proj = projectOntoSegment(pos, a, b);
+    if (Math.abs(proj.t - 0.5) < 0.025) {
+      midpoints[draggedMidpointIndex] = getTrueMidpoint(draggedMidpointIndex);
+    } else {
+      midpoints[draggedMidpointIndex] = { t: proj.t, pt: proj.pt };
+    }
+    updateUI();
+    draw();
+    return;
+  }
+
+  if (activeBisectorIndex !== -1 && midpoints[activeBisectorIndex]) {
+    const m = midpoints[activeBisectorIndex].pt;
+    const dx = pos.x - m.x;
+    const dy = pos.y - m.y;
+    const len = Math.hypot(dx, dy);
+    if (len > 4) {
+      let dir = { x: dx / len, y: dy / len };
+      if (Math.abs(getAngleWithSide(activeBisectorIndex, dir) - 90) < 2.5) {
+        const trueDir = getTruePerpDir(activeBisectorIndex);
+        const dot = dir.x * trueDir.x + dir.y * trueDir.y;
+        dir = dot >= 0 ? trueDir : { x: -trueDir.x, y: -trueDir.y };
+      }
+      bisectors[activeBisectorIndex] = { dir };
+      updateUI();
+      draw();
+    }
+    return;
+  }
+
+  if (draggedVertexIndex !== -1) {
+    vertices[draggedVertexIndex] = pos;
+    for (let i = 0; i < 3; i++) {
+      if (midpoints[i]) {
+        const [a, b] = getEdgeEndpoints(i);
+        const t = midpoints[i].t;
+        midpoints[i].pt = { x: a.x + t * (b.x - a.x), y: a.y + t * (b.y - a.y) };
+      }
+      if (bisectors[i]) {
+        bisectors[i].dir = getTruePerpDir(i);
+      }
+    }
+    updateUI();
+    draw();
+    return;
+  }
+
+  if (isDraggingCenter && center) {
+    const cc = getCircumcircle();
+    if (cc && dist(pos, cc.center) < 10) {
+      center = { ...cc.center };
+    } else {
+      center = pos;
+    }
+    updateUI();
+    draw();
+    return;
+  }
+
+  if (isDraggingRadius && center) {
+    let r = dist(center, pos);
+    for (let v of vertices) {
+      if (Math.abs(r - dist(center, v)) < 4) {
+        r = dist(center, v);
+        break;
+      }
+    }
+    radius = r;
+    updateUI();
+    draw();
+    return;
+  }
+
+  if (state === 1 && midpoints.some(m => m && dist(pos, m.pt) < 15)) {
+    canvas.style.cursor = 'grab';
+  } else if (state === 2 && midpoints.some(m => m && dist(pos, m.pt) < 24)) {
+    canvas.style.cursor = 'pointer';
+  } else if (center && dist(pos, center) < 12) {
+    canvas.style.cursor = 'move';
+  } else {
+    canvas.style.cursor = 'crosshair';
+  }
+
+  if (state === 0) draw();
+});
+
+window.addEventListener('pointerup', () => {
+  draggedMidpointIndex = -1;
+  activeBisectorIndex = -1;
+  draggedVertexIndex = -1;
+  isDraggingCenter = false;
+  isDraggingRadius = false;
+  updateUI();
+  draw();
+});
+
+// Controls
+function undoLastAction() {
+  if (state === 4) {
+    center = null;
+    radius = 0;
+    state = 3;
+  } else if (state === 3) {
+    state = 2;
+  } else if (state === 2) {
+    let lastB = -1;
+    for (let i = 2; i >= 0; i--) {
+      if (bisectors[i] !== null) { lastB = i; break; }
+    }
+    if (lastB !== -1) {
+      bisectors[lastB] = null;
+    } else {
+      state = 1;
+    }
+  } else if (state === 1) {
+    let lastM = -1;
+    for (let i = 2; i >= 0; i--) {
+      if (midpoints[i] !== null) { lastM = i; break; }
+    }
+    if (lastM !== -1) {
+      midpoints[lastM] = null;
+    } else {
+      vertices.pop();
+      state = 0;
+    }
+  } else if (state === 0 && vertices.length > 0) {
+    vertices.pop();
+  }
+  clearFeedback();
+  updateUI();
+  draw();
+}
+
+function resetAll() {
+  state = 0;
+  vertices = [];
+  midpoints = [null, null, null];
+  bisectors = [null, null, null];
+  center = null;
+  radius = 0;
+  clearFeedback();
+  updateUI();
+  draw();
+}
+
+function autoCompleteCurrentStep() {
+  if (state === 1) {
+    for (let i = 0; i < 3; i++) {
+      midpoints[i] = getTrueMidpoint(i);
+    }
+  } else if (state === 2) {
+    for (let i = 0; i < 3; i++) {
+      if (!midpoints[i]) midpoints[i] = getTrueMidpoint(i);
+      bisectors[i] = { dir: getTruePerpDir(i) };
+    }
+  }
+  updateUI();
+  draw();
+}
+
+function advanceStep() {
+  if (state === 1) {
+    for (let i = 0; i < 3; i++) {
+      if (!midpoints[i]) midpoints[i] = getTrueMidpoint(i);
+    }
+    state = 2;
+  } else if (state === 2) {
+    state = 3;
+  }
+  clearFeedback();
+  updateUI();
+  draw();
+}
+
+function snapRadiusToVertex() {
+  if (!center || vertices.length < 3) return;
+  const dists = vertices.map(v => dist(center, v));
+  radius = Math.min(...dists);
+  updateUI();
+  draw();
+}
+
+function loadPreset(type) {
+  const w = canvas.getBoundingClientRect().width;
+  const h = canvas.getBoundingClientRect().height;
+  const cx = w / 2;
+  const cy = h / 2;
+
+  if (type === 'acute') {
+    vertices = [
+      { x: cx - 20, y: cy - 150 },
+      { x: cx - 150, y: cy + 120 },
+      { x: cx + 160, y: cy + 110 }
+    ];
+  } else if (type === 'right') {
+    vertices = [
+      { x: cx - 130, y: cy - 120 },
+      { x: cx - 130, y: cy + 120 },
+      { x: cx + 150, y: cy + 120 }
+    ];
+  } else if (type === 'obtuse') {
+    vertices = [
+      { x: cx - 170, y: cy - 70 },
+      { x: cx - 40, y: cy + 90 },
+      { x: cx + 190, y: cy + 90 }
+    ];
+  } else if (type === 'equilateral') {
+    const r = Math.min(w, h) * 0.34;
+    vertices = [
+      { x: cx, y: cy - r },
+      { x: cx - r * Math.cos(Math.PI / 6), y: cy + r * Math.sin(Math.PI / 6) },
+      { x: cx + r * Math.cos(Math.PI / 6), y: cy + r * Math.sin(Math.PI / 6) }
+    ];
+  }
+
+  state = 1;
+  midpoints = [null, null, null];
+  bisectors = [null, null, null];
+  center = null;
+  radius = 0;
+  clearFeedback();
+  updateUI();
+  draw();
+}
+
+function showFeedback(msg, type) {
+  const box = document.getElementById('feedbackBox');
+  box.textContent = msg;
+  box.className = `alert-box ${type}`;
+}
+
+function clearFeedback() {
+  const box = document.getElementById('feedbackBox');
+  box.className = 'alert-box';
+  box.textContent = '';
+}
+
+function updateSidePanels() {
+  const names = ['AB', 'BC', 'CA'];
+  let allMidpointsOk = true;
+  let allBisectorsOk = true;
+
+  for (let i = 0; i < 3; i++) {
+    const lenEl = document.getElementById(`len${names[i]}`);
+    const statEl = document.getElementById(`stat${names[i]}`);
+    const splitEl = document.getElementById(`split${names[i]}`);
+    const angEl = document.getElementById(`ang${names[i]}`);
+
+    if (vertices.length < 3) {
+      lenEl.textContent = "—";
+      statEl.textContent = "Pending";
+      statEl.className = "badge-status badge-pending";
+      splitEl.textContent = "—";
+      angEl.textContent = "—";
+      allMidpointsOk = false;
+      allBisectorsOk = false;
+      continue;
+    }
+
+    const [a, b] = getEdgeEndpoints(i);
+    const totalLen = dist(a, b);
+    lenEl.textContent = `${totalLen.toFixed(0)} px`;
+
+    if (!midpoints[i]) {
+      statEl.textContent = "Click side";
+      statEl.className = "badge-status badge-pending";
+      splitEl.textContent = "—";
+      angEl.textContent = "—";
+      allMidpointsOk = false;
+      allBisectorsOk = false;
+    } else {
+      const d1 = dist(a, midpoints[i].pt);
+      const d2 = dist(b, midpoints[i].pt);
+      splitEl.textContent = `${d1.toFixed(0)} / ${d2.toFixed(0)}`;
+      const isMid = Math.abs(midpoints[i].t - 0.5) <= 0.025;
+
+      if (!bisectors[i]) {
+        if (isMid) {
+          statEl.textContent = "Midpoint OK";
+          statEl.className = "badge-status badge-ok";
+        } else {
+          statEl.textContent = "Off-center";
+          statEl.className = "badge-status badge-diff";
+          allMidpointsOk = false;
+        }
+        angEl.textContent = "—";
+        allBisectorsOk = false;
+      } else {
+        const ang = getAngleWithSide(i, bisectors[i].dir);
+        angEl.textContent = `${ang.toFixed(1)}°`;
+        const isPerp = Math.abs(ang - 90) <= 2.0;
+
+        if (isMid && isPerp) {
+          statEl.textContent = "90° Bisector!";
+          statEl.className = "badge-status badge-ok";
+        } else if (!isPerp) {
+          statEl.textContent = `Angle: ${ang.toFixed(1)}°`;
+          statEl.className = "badge-status badge-diff";
+          allBisectorsOk = false;
+        } else {
+          statEl.textContent = "Off-midpoint";
+          statEl.className = "badge-status badge-diff";
+          allMidpointsOk = false;
+        }
+      }
+    }
+  }
+
+  return { allMidpointsOk, allBisectorsOk };
+}
+
+function updateUI() {
+  const badge = document.getElementById('stepBadge');
+  const instr = document.getElementById('stepInstruction');
+  const autoHelperBtn = document.getElementById('autoHelperBtn');
+  const nextStepBtn = document.getElementById('nextStepBtn');
+  const snapCircumcircleBtn = document.getElementById('snapCircumcircleBtn');
+
+  const { allMidpointsOk, allBisectorsOk } = updateSidePanels();
+
+  if (state === 0) {
+    badge.textContent = `Step 1 of 5 (${vertices.length}/3)`;
+    instr.textContent = `Click ${3 - vertices.length} more point${3 - vertices.length === 1 ? '' : 's'} on the canvas to draw your triangle.`;
+    autoHelperBtn.disabled = true;
+    nextStepBtn.disabled = true;
+    snapCircumcircleBtn.disabled = true;
+  } else if (state === 1) {
+    badge.textContent = "Step 2 of 5";
+    const midCount = midpoints.filter(Boolean).length;
+    if (midCount < 3) {
+      instr.textContent = `Click on each of the 3 sides (AB, BC, CA) to place a point and compare the two divided segment lengths (${midCount}/3 placed).`;
+    } else if (!allMidpointsOk) {
+      instr.textContent = "Drag the orange points along the sides until both divided segment lengths on the figure are equal, then click 'Next Step'.";
+    } else {
+      instr.textContent = "All 3 sides are divided into equal halves! Click 'Next Step' to draw the 3 perpendicular bisectors.";
+    }
+    autoHelperBtn.disabled = false;
+    autoHelperBtn.textContent = "✨ Auto-Find All 3 Midpoints";
+    nextStepBtn.disabled = midCount < 3;
+    snapCircumcircleBtn.disabled = true;
+  } else if (state === 2) {
+    badge.textContent = "Step 3 of 5";
+    const bisCount = bisectors.filter(Boolean).length;
+    if (bisCount < 3) {
+      instr.textContent = `Click each midpoint and drag to draw its perpendicular bisector (${bisCount}/3 drawn).`;
+    } else if (!allBisectorsOk) {
+      instr.textContent = "Rotate the teal handles until each line meets its side at 90°, then click 'Next Step'.";
+    } else {
+      instr.textContent = "All 3 perpendicular bisectors meet at a single point (the Circumcenter)! Click 'Next Step'.";
+    }
+    autoHelperBtn.disabled = false;
+    autoHelperBtn.textContent = "✨ Auto-Align 90° Bisectors";
+    nextStepBtn.disabled = bisCount === 0;
+    snapCircumcircleBtn.disabled = true;
+  } else if (state === 3) {
+    badge.textContent = "Step 4 of 5";
+    instr.textContent = "Click anywhere to place the circle's centre O (hint: try the intersection of the 3 perpendicular bisectors!).";
+    autoHelperBtn.disabled = true;
+    nextStepBtn.disabled = true;
+    snapCircumcircleBtn.disabled = true;
+  } else if (state === 4) {
+    badge.textContent = "Step 5 of 5";
+    instr.textContent = "Click and drag to resize your circle! Watch if it passes through all 3 vertices A, B, and C.";
+    autoHelperBtn.disabled = true;
+    nextStepBtn.disabled = true;
+    snapCircumcircleBtn.disabled = false;
+  }
+
+  document.getElementById('triType').textContent = classifyTriangle();
+
+  if (center && vertices.length === 3) {
+    const dA = dist(center, vertices[0]);
+    const dB = dist(center, vertices[1]);
+    const dC = dist(center, vertices[2]);
+    document.getElementById('vertexDists').textContent = `${dA.toFixed(0)} / ${dB.toFixed(0)} / ${dC.toFixed(0)}`;
+    document.getElementById('userRadius').textContent = `${radius.toFixed(1)} px`;
+
+    const cc = getCircumcircle();
+    const isAtCircumcenter = cc && dist(center, cc.center) < 4;
+    const hitsAll3 = Math.abs(radius - dA) < 3.5 && Math.abs(radius - dB) < 3.5 && Math.abs(radius - dC) < 3.5;
+
+    if (isAtCircumcenter && hitsAll3) {
+      showFeedback("Circumcircle Achieved! Because Centre O is at the intersection of the 3 perpendicular bisectors, OA = OB = OC and the circle passes through all 3 vertices!", "success");
+    } else if (isAtCircumcenter) {
+      showFeedback("Great centre choice! O is equidistant from A, B, and C (" + dA.toFixed(0) + " px). Drag the circle's edge to reach the vertices!", "success");
+    } else if (radius > 5 && (Math.abs(radius - dA) < 3 || Math.abs(radius - dB) < 3 || Math.abs(radius - dC) < 3)) {
+      showFeedback("Notice the circle hits 1 vertex, but misses the others because OA, OB, and OC are unequal. Move Centre O to the intersection of the 3 perpendicular bisectors!", "warn");
+    } else {
+      clearFeedback();
+    }
+  } else {
+    document.getElementById('vertexDists').textContent = "—";
+    document.getElementById('userRadius').textContent = "—";
+  }
+}
+
+function drawRightAngleSymbol(M, edgeIdx, dir, color) {
+  const [a, b] = getEdgeEndpoints(edgeIdx);
+  const sdx = b.x - a.x;
+  const sdy = b.y - a.y;
+  const slen = Math.hypot(sdx, sdy) || 1;
+  let ux = sdx / slen;
+  let uy = sdy / slen;
+
+  const size = 11;
+  const p1 = { x: M.x + ux * size, y: M.y + uy * size };
+  const p2 = { x: p1.x + dir.x * size, y: p1.y + dir.y * size };
+  const p3 = { x: M.x + dir.x * size, y: M.y + dir.y * size };
+
+  ctx.beginPath();
+  ctx.moveTo(p1.x, p1.y);
+  ctx.lineTo(p2.x, p2.y);
+  ctx.lineTo(p3.x, p3.y);
+  ctx.strokeStyle = color;
+  ctx.lineWidth = 1.6;
+  ctx.stroke();
+}
+
+// Helper to draw a pill-shaped length tag outward from an edge segment
+function drawSegmentLengthLabel(p1, p2, edgeIdx, text, isEqual) {
+  const mx = (p1.x + p2.x) / 2;
+  const my = (p1.y + p2.y) / 2;
+
+  const [a, b] = getEdgeEndpoints(edgeIdx);
+  const opp = vertices[(edgeIdx + 2) % 3];
+  const dx = b.x - a.x;
+  const dy = b.y - a.y;
+  const len = Math.hypot(dx, dy) || 1;
+
+  // Outward normal (away from the opposite vertex)
+  let nx = -dy / len;
+  let ny = dx / len;
+  const edgeMid = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 };
+  if ((opp.x - edgeMid.x) * nx + (opp.y - edgeMid.y) * ny > 0) {
+    nx = -nx;
+    ny = -ny;
+  }
+
+  const offset = 18;
+  const lx = mx + nx * offset;
+  const ly = my + ny * offset;
+
+  ctx.font = "bold 11px sans-serif";
+  const textW = ctx.measureText(text).width;
+  const padX = 6;
+  const boxW = textW + padX * 2;
+  const boxH = 18;
+
+  // Background pill for clear readability on the figure
+  ctx.beginPath();
+  ctx.roundRect(lx - boxW / 2, ly - boxH / 2, boxW, boxH, 5);
+  ctx.fillStyle = isEqual ? "rgba(236, 253, 245, 0.94)" : "rgba(255, 251, 235, 0.94)";
+  ctx.fill();
+  ctx.lineWidth = 1.2;
+  ctx.strokeStyle = isEqual ? "#0d9488" : "#f59e0b";
+  ctx.stroke();
+
+  ctx.fillStyle = isEqual ? "#0f766e" : "#b45309";
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.fillText(text, lx, ly);
+  ctx.textAlign = "start";
+  ctx.textBaseline = "alphabetic";
+}
+
+// Draw equal-segment tick marks on both halves when midpoint is accurate
+function drawTickMarks(p1, p2, edgeIdx, count, color) {
+  const mx = (p1.x + p2.x) / 2;
+  const my = (p1.y + p2.y) / 2;
+  const [a, b] = getEdgeEndpoints(edgeIdx);
+  const dx = b.x - a.x;
+  const dy = b.y - a.y;
+  const len = Math.hypot(dx, dy) || 1;
+  const ux = dx / len;
+  const uy = dy / len;
+  const nx = -uy;
+  const ny = ux;
+
+  const tickHalf = 5;
+  const spacing = 4;
+
+  ctx.strokeStyle = color;
+  ctx.lineWidth = 1.8;
+
+  for (let k = 0; k < count; k++) {
+    const shift = (k - (count - 1) / 2) * spacing;
+    const cx = mx + ux * shift;
+    const cy = my + uy * shift;
+    ctx.beginPath();
+    ctx.moveTo(cx - nx * tickHalf, cy - ny * tickHalf);
+    ctx.lineTo(cx + nx * tickHalf, cy + ny * tickHalf);
+    ctx.stroke();
+  }
+}
+
+function draw() {
+  const rect = canvas.getBoundingClientRect();
+  ctx.clearRect(0, 0, rect.width, rect.height);
+
+  const showSegLengths = document.getElementById('showSegLengthsToggle').checked;
+  const showBisectors = document.getElementById('showBisectorsToggle').checked;
+  const showVertexDist = document.getElementById('showVertexDistToggle').checked;
+
+  // 1. Triangle Edges
+  if (vertices.length > 0) {
+    ctx.beginPath();
+    ctx.moveTo(vertices[0].x, vertices[0].y);
+    for (let i = 1; i < vertices.length; i++) {
+      ctx.lineTo(vertices[i].x, vertices[i].y);
+    }
+    if (vertices.length === 3) {
+      ctx.closePath();
+      ctx.fillStyle = "rgba(37, 99, 235, 0.05)";
+      ctx.fill();
+      ctx.lineWidth = 2.5;
+      ctx.strokeStyle = "#1e293b";
+      ctx.stroke();
+    } else {
+      ctx.lineWidth = 2;
+      ctx.strokeStyle = "#64748b";
+      ctx.stroke();
+      if (mousePos) {
+        ctx.beginPath();
+        ctx.setLineDash([5, 5]);
+        ctx.moveTo(vertices[vertices.length - 1].x, vertices[vertices.length - 1].y);
+        ctx.lineTo(mousePos.x, mousePos.y);
+        ctx.strokeStyle = "#94a3b8";
+        ctx.stroke();
+        ctx.setLineDash([]);
+      }
+    }
+  }
+
+  // 1b. Divided Side Lengths & Congruence Tick Marks on Figure
+  if (vertices.length === 3 && showSegLengths) {
+    for (let i = 0; i < 3; i++) {
+      const m = midpoints[i];
+      if (!m) continue;
+      const [a, b] = getEdgeEndpoints(i);
+      const d1 = dist(a, m.pt);
+      const d2 = dist(b, m.pt);
+      const isEqual = Math.abs(m.t - 0.5) <= 0.025;
+
+      // Highlight the two divided sub-segments with subtle colored overlays
+      ctx.beginPath();
+      ctx.moveTo(a.x, a.y);
+      ctx.lineTo(m.pt.x, m.pt.y);
+      ctx.strokeStyle = isEqual ? "#0d9488" : "#2563eb";
+      ctx.lineWidth = 3.2;
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.moveTo(m.pt.x, m.pt.y);
+      ctx.lineTo(b.x, b.y);
+      ctx.strokeStyle = isEqual ? "#0d9488" : "#f59e0b";
+      ctx.lineWidth = 3.2;
+      ctx.stroke();
+
+      // Draw congruence tick marks if equal (1 tick for AB, 2 for BC, 3 for CA)
+      if (isEqual) {
+        drawTickMarks(a, m.pt, i, i + 1, "#0d9488");
+        drawTickMarks(m.pt, b, i, i + 1, "#0d9488");
+      }
+
+      // Draw length pills directly next to each divided half on the figure
+      drawSegmentLengthLabel(a, m.pt, i, `${d1.toFixed(0)}`, isEqual);
+      drawSegmentLengthLabel(m.pt, b, i, `${d2.toFixed(0)}`, isEqual);
+    }
+  }
+
+  // 2. Perpendicular Bisector Lines
+  if (vertices.length === 3 && showBisectors) {
+    for (let i = 0; i < 3; i++) {
+      if (!bisectors[i] || !midpoints[i]) continue;
+      const M = midpoints[i].pt;
+      const dir = bisectors[i].dir;
+      const ang = getAngleWithSide(i, dir);
+      const isPerp = Math.abs(ang - 90) <= 2.0;
+      const lineColor = isPerp ? "#0d9488" : "#d97706";
+
+      const ext = 900;
+      ctx.beginPath();
+      ctx.setLineDash([6, 4]);
+      ctx.moveTo(M.x - dir.x * ext, M.y - dir.y * ext);
+      ctx.lineTo(M.x + dir.x * ext, M.y + dir.y * ext);
+      ctx.strokeStyle = isPerp ? "rgba(13, 148, 136, 0.45)" : "rgba(217, 119, 6, 0.45)";
+      ctx.lineWidth = 1.6;
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      ctx.beginPath();
+      ctx.moveTo(M.x - dir.x * 75, M.y - dir.y * 75);
+      ctx.lineTo(M.x + dir.x * 95, M.y + dir.y * 95);
+      ctx.strokeStyle = lineColor;
+      ctx.lineWidth = 2.2;
+      ctx.stroke();
+
+      if (isPerp) {
+        drawRightAngleSymbol(M, i, dir, lineColor);
+      }
+
+      const labelPos = { x: M.x + dir.x * 42 + 10, y: M.y + dir.y * 42 };
+      ctx.fillStyle = lineColor;
+      ctx.font = "bold 11px sans-serif";
+      ctx.fillText(`${ang.toFixed(1)}°`, labelPos.x, labelPos.y);
+
+      if (state === 2) {
+        const handlePos = { x: M.x + dir.x * 95, y: M.y + dir.y * 95 };
+        ctx.beginPath();
+        ctx.arc(handlePos.x, handlePos.y, 6, 0, Math.PI * 2);
+        ctx.fillStyle = lineColor;
+        ctx.fill();
+        ctx.lineWidth = 2;
+        ctx.strokeStyle = "#ffffff";
+        ctx.stroke();
+      }
+    }
+  }
+
+  // 3. Midpoints M1, M2, M3
+  const midLabels = ["M₁", "M₂", "M₃"];
+  midpoints.forEach((m, idx) => {
+    if (!m) return;
+    const isMid = Math.abs(m.t - 0.5) <= 0.025;
+    ctx.beginPath();
+    ctx.arc(m.pt.x, m.pt.y, 6, 0, Math.PI * 2);
+    ctx.fillStyle = isMid ? "#0d9488" : "#f59e0b";
+    ctx.fill();
+    ctx.lineWidth = 1.8;
+    ctx.strokeStyle = "#ffffff";
+    ctx.stroke();
+
+    // Place label slightly inward so it doesn't collide with outward length pills
+    const opp = vertices[(idx + 2) % 3];
+    const toOppX = opp.x - m.pt.x;
+    const toOppY = opp.y - m.pt.y;
+    const toOppLen = Math.hypot(toOppX, toOppY) || 1;
+    const lx = m.pt.x + (toOppX / toOppLen) * 14;
+    const ly = m.pt.y + (toOppY / toOppLen) * 14;
+
+    ctx.fillStyle = "#0f172a";
+    ctx.font = "bold 11px sans-serif";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText(midLabels[idx], lx, ly);
+    ctx.textAlign = "start";
+    ctx.textBaseline = "alphabetic";
+  });
+
+  // 4. Radial Lines from Centre O to Vertices A, B, C
+  if (vertices.length === 3 && center && showVertexDist) {
+    vertices.forEach((v) => {
+      ctx.beginPath();
+      ctx.setLineDash([4, 4]);
+      ctx.moveTo(center.x, center.y);
+      ctx.lineTo(v.x, v.y);
+      ctx.strokeStyle = "#64748b";
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+      ctx.setLineDash([]);
+    });
+  }
+
+  // 5. Student's Circle
+  if (center && radius > 0 && vertices.length === 3) {
+    const dA = dist(center, vertices[0]);
+    const dB = dist(center, vertices[1]);
+    const dC = dist(center, vertices[2]);
+    const hitsAll3 = Math.abs(radius - dA) < 3.5 && Math.abs(radius - dB) < 3.5 && Math.abs(radius - dC) < 3.5;
+
+    ctx.beginPath();
+    ctx.arc(center.x, center.y, radius, 0, Math.PI * 2);
+    ctx.fillStyle = hitsAll3 ? "rgba(16, 185, 129, 0.14)" : "rgba(37, 99, 235, 0.09)";
+    ctx.fill();
+    ctx.lineWidth = 2.5;
+    ctx.strokeStyle = hitsAll3 ? "#10b981" : "#2563eb";
+    ctx.stroke();
+
+    // Radius line
+    ctx.beginPath();
+    ctx.moveTo(center.x, center.y);
+    ctx.lineTo(center.x + radius, center.y);
+    ctx.strokeStyle = hitsAll3 ? "#047857" : "#1d4ed8";
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+  }
+
+  // 6. Centre Point O
+  if (center) {
+    ctx.beginPath();
+    ctx.arc(center.x, center.y, 6, 0, Math.PI * 2);
+    ctx.fillStyle = "#ef4444";
+    ctx.fill();
+    ctx.lineWidth = 2;
+    ctx.strokeStyle = "#ffffff";
+    ctx.stroke();
+
+    ctx.fillStyle = "#0f172a";
+    ctx.font = "bold 12px sans-serif";
+    ctx.fillText("Centre O", center.x + 9, center.y + 4);
+  }
+
+  // 7. Vertices A, B, C
+  const labels = ["A", "B", "C"];
+  vertices.forEach((v, idx) => {
+    ctx.beginPath();
+    ctx.arc(v.x, v.y, 6.5, 0, Math.PI * 2);
+    ctx.fillStyle = "#2563eb";
+    ctx.fill();
+    ctx.lineWidth = 2;
+    ctx.strokeStyle = "#ffffff";
+    ctx.stroke();
+
+    ctx.fillStyle = "#1e293b";
+    ctx.font = "bold 13px sans-serif";
+    ctx.fillText(labels[idx], v.x + 9, v.y - 8);
+  });
+}
+
+resizeCanvas();
+updateUI();
+</script>
+</body>
+</html>
